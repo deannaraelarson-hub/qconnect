@@ -2770,7 +2770,7 @@ const adminHTML = `
  <!-- Sidebar -->
  <aside class="sidebar">
  <div class="logo-area">
- <i class="fa-solid fa-layer-group"></i> ScreenConnect
+ <i class="fa-solid fa-layer-group"></i> QConnect
  </div>
  <div class="nav-menu">
  <a href="#" class="nav-item active"><i class="fa-solid fa-desktop"></i> Machines</a>
@@ -2808,7 +2808,7 @@ const adminHTML = `
  <i class="fa-regular fa-bell"></i>
  <i class="fa-regular fa-circle-question"></i>
  <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.8rem; cursor: pointer;">
- SC
+ QC
  </div>
  </div>
  </header>
