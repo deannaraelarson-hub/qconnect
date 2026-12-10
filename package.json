@@ -1,0 +1,20 @@
+{
+  "name": "screen-connect-render",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Screen Connect persistent WebSocket server for Render",
+  "main": "main.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node main.js",
+    "dev": "node --watch main.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "express": "^4.21.2",
+    "uuid": "^11.0.5",
+    "ws": "^8.18.0"
+  }
+}
