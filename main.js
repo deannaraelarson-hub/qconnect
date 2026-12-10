@@ -1,4 +1,4 @@
-﻿const http = require('http');
+const http = require('http');
 const WebSocket = require('ws');
 const { v4: uuidv4 } = require('uuid');
 const { createClient } = require('@libsql/client');
@@ -111,13 +111,13 @@ async function sendTelegramNotification(message) {
 
 function notifyDesktopOnline(uniqueId, displayName) {
     sendTelegramNotification(
-        `🟢 ${displayName || uniqueId} is online.`
+        `?? ${displayName || uniqueId} is online.`
     ).catch(err => console.error('[TELEGRAM] Error:', err));
 }
 
 function notifyDesktopOffline(uniqueId, displayName) {
     sendTelegramNotification(
-        `🔴 ${displayName || uniqueId} is offline.`
+        `?? ${displayName || uniqueId} is offline.`
     ).catch(err => console.error('[TELEGRAM] Error:', err));
 }
 
@@ -135,7 +135,7 @@ function startFiveMinuteActiveNotification(uniqueId, displayName) {
             isAgentConnected(uniqueId)
         ) {
             sendTelegramNotification(
-                `⏱️ ${displayName || uniqueId} has been online for more than 5 minutes.`
+                `?? ${displayName || uniqueId} has been online for more than 5 minutes.`
             ).catch(err => console.error('[TELEGRAM] Error:', err));
         }
 
@@ -155,7 +155,7 @@ function stopFiveMinuteActiveNotification(uniqueId) {
 function notifyControlAcquired(adminName, targetName) {
 
     sendTelegramNotification(
-        `🎮 ${adminName} took control of ${targetName}.`
+        `?? ${adminName} took control of ${targetName}.`
     ).catch(err => console.error('[TELEGRAM] Error:', err));
 }
 
@@ -810,7 +810,7 @@ ws.on('message', async (msgRaw) => {
  return;
  }
 
- // AGENT INFO â€” THE CRITICAL FIX
+ // AGENT INFO â” THE CRITICAL FIX
  if (data.type === 'info') {
  if (ws.isAdmin) return;
 
@@ -890,7 +890,7 @@ if (restoredState) {
  ip: data.ip || remoteAddress,
  last_seen: now,
  status: 'Online',
- serial_number: data.serialNumber || uniqueId,
+serial_number: data.serial_number || data.serial_number || data.serial_number || data.serialNumber || uniqueId,
  fingerprint: data.fingerprint || uniqueId
  };
 
@@ -919,7 +919,7 @@ if (restoredState) {
  data.user || null,
  data.ip || remoteAddress,
  now,
- data.serialNumber || uniqueId
+ data.serial_number || data.serial_number || data.serialNumber || uniqueId
  ]
  });
 
@@ -950,7 +950,7 @@ if (restoredState) {
  data.arch || null,
  data.user || null,
  data.ip || remoteAddress,
- data.serialNumber || uniqueId,
+ data.serial_number || data.serial_number || data.serialNumber || uniqueId,
  data.fingerprint || uniqueId,
  uniqueId
  ]
@@ -4157,7 +4157,7 @@ async function renderIncomingFrame(targetId, frameData) {
 
             if (machineName) {
                 machineName.textContent =
-                    'Session: ' + targetId + ' â€¢ Connected';
+                    'Session: ' + targetId + ' â¢ Connected';
             }
 
             logAdmin('FIRST REMOTE FRAME RENDERED.');
@@ -4372,4 +4372,3 @@ console.log('[ADMIN] Remote desktop controller initialized.');
 </body>
 </html>
 `;
-
