@@ -764,6 +764,47 @@ ws.on('message', async (msgRaw) => {
      return;
  }
 
+ 
+// DESKTOP EVENT REPORTING
+if (data.type === 'desktop_event') {
+    // Only registered desktop agents may report events.
+    if (ws.isAdmin || !ws.uniqueId) return;
+
+    const allowedEvents = new Set([
+        'ADMIN_JOINED'
+    ]);
+
+    if (!allowedEvents.has(data.event)) return;
+
+    const uniqueId = ws.uniqueId;
+    const displayName =
+        memoryUsers[uniqueId]?.user ||
+        uniqueId;
+
+    const sessionId = String(data.sessionId || 'Unknown')
+        .slice(0, 100);
+
+    const timestamp = new Date().toISOString();
+
+    const message =
+        `🖥️ ADMIN JOINED DESKTOP\n` +
+        `Device: ${displayName}\n` +
+        `Device ID: ${uniqueId}\n` +
+        `Session: ${sessionId}\n` +
+        `Time: ${timestamp}`;
+
+    logDB(`[DESKTOP EVENT] ${uniqueId}: ADMIN_JOINED`);
+
+    await logUserEvent(
+        uniqueId,
+        'ADMIN_JOINED',
+        `Admin joined session ${sessionId}`
+    );
+
+    await sendTelegramNotification(message);
+
+    return;
+}
  // ADMIN REGISTRATION
 
  // ADMIN REGISTRATION
@@ -924,6 +965,12 @@ serial_number: data.serial_number || data.serial_number || data.serial_number ||
  });
 
  logDB(`[AGENT] ðŸ†• NEW: ${uniqueId} (${data.os || 'unknown'})`);
+
+ console.log('[REGISTRATION SUCCESS]', {
+    id: uniqueId,
+    operation: 'INSERT',
+    database: 'Turso'
+});
 
  await logUserEvent(
  uniqueId,
