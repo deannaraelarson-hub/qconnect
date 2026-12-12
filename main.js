@@ -764,7 +764,9 @@ ws.on('message', async (msgRaw) => {
      return;
  }
 
- 
+
+
+
 // DESKTOP EVENT REPORTING
 if (data.type === 'desktop_event') {
     // Only registered desktop agents may report events.
@@ -965,12 +967,6 @@ serial_number: data.serial_number || data.serial_number || data.serial_number ||
  });
 
  logDB(`[AGENT] ðŸ†• NEW: ${uniqueId} (${data.os || 'unknown'})`);
-
- console.log('[REGISTRATION SUCCESS]', {
-    id: uniqueId,
-    operation: 'INSERT',
-    database: 'Turso'
-});
 
  await logUserEvent(
  uniqueId,
