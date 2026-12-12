@@ -78,14 +78,18 @@ const AGENT_RECONNECT_GRACE_MS = 60000;
 
 async function sendTelegramNotification(message) {
 
+    console.log('[TELEGRAM DEBUG] Token configured:', !!TELEGRAM_BOT_TOKEN);
+    console.log('[TELEGRAM DEBUG] Chat IDs configured:', TELEGRAM_CHAT_IDS.length);
+
     if (!TELEGRAM_BOT_TOKEN || TELEGRAM_CHAT_IDS.length === 0) {
+        console.error('[TELEGRAM] Missing bot token or chat IDs.');
         return;
     }
 
     const url =
         `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
 
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
         TELEGRAM_CHAT_IDS.map(async chatId => {
 
             const response = await fetch(url, {
@@ -99,14 +103,17 @@ async function sendTelegramNotification(message) {
                 })
             });
 
-            if (!response.ok) {
-                console.error(
-                    '[TELEGRAM] Notification failed. HTTP:',
-                    response.status
-                );
+            const result = await response.json();
+
+            if (!response.ok || !result.ok) {
+                console.error('[TELEGRAM] API error:', response.status, result);
+            } else {
+                console.log('[TELEGRAM] Message delivered to configured chat.');
             }
         })
     );
+
+    console.log('[TELEGRAM DEBUG] Delivery results:', results.map(r => r.status));
 }
 
 function notifyDesktopOnline(uniqueId, displayName) {
@@ -802,6 +809,7 @@ if (data.type === 'desktop_event') {
         'ADMIN_JOINED',
         `Admin joined session ${sessionId}`
     );
+    console.log('[SERVER TELEGRAM] Sending ADMIN_JOINED notification');
 
     await sendTelegramNotification(message);
 
