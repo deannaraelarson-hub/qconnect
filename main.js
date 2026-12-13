@@ -774,47 +774,115 @@ ws.on('message', async (msgRaw) => {
 
 
 
+// ============================================================
 // DESKTOP EVENT REPORTING
-if (data.type === 'desktop_event') {
-    // Only registered desktop agents may report events.
-    if (ws.isAdmin || !ws.uniqueId) return;
+// ============================================================
 
-    const allowedEvents = new Set([
-        'ADMIN_JOINED'
-    ]);
+const DESKTOP_EVENT_MONITORING = {
+    enabled: true,
 
-    if (!allowedEvents.has(data.event)) return;
+    allowedEvents: new Set([
+        'application_started',
+        'application_stopped',
+        'connection_status',
+        'custom_event'
+    ])
+};
 
-    const uniqueId = ws.uniqueId;
+// ============================================================
+// DESKTOP EVENT MESSAGE HANDLER
+// ============================================================
+
+async function handleDesktopEvent(ws, data) {
+
+    if (!DESKTOP_EVENT_MONITORING.enabled) {
+        return;
+    }
+
+    // Only authenticated desktop agents.
+    if (ws.isAdmin || !ws.uniqueId) {
+        return;
+    }
+
+    const uniqueId = String(ws.uniqueId);
+
+    if (
+        !data.payload ||
+        typeof data.payload !== 'object'
+    ) {
+        return;
+    }
+
+    const event = data.payload;
+
+    if (
+        !DESKTOP_EVENT_MONITORING.allowedEvents.has(
+            event.eventType
+        )
+    ) {
+        console.warn(
+            '[DESKTOP EVENT] Rejected event:',
+            event.eventType
+        );
+        return;
+    }
+
     const displayName =
-        memoryUsers[uniqueId]?.user ||
-        uniqueId;
+        memoryUsers[uniqueId]?.user || uniqueId;
 
-    const sessionId = String(data.sessionId || 'Unknown')
-        .slice(0, 100);
+    const sessionId = String(
+        event.sessionId || 'Unknown'
+    ).slice(0, 100);
 
     const timestamp = new Date().toISOString();
 
+    const status = String(
+        event.metadata?.status || 'reported'
+    ).slice(0, 100);
+
     const message =
-        `🖥️ ADMIN JOINED DESKTOP\n` +
+        `🖥️ DESKTOP EVENT REPORT\n\n` +
         `Device: ${displayName}\n` +
         `Device ID: ${uniqueId}\n` +
         `Session: ${sessionId}\n` +
+        `Event: ${event.eventType}\n` +
+        `Status: ${status}\n` +
         `Time: ${timestamp}`;
 
-    logDB(`[DESKTOP EVENT] ${uniqueId}: ADMIN_JOINED`);
+    // Server-side event logging.
+    logDB(
+        `[DESKTOP EVENT] ${uniqueId}: ${event.eventType}`
+    );
 
     await logUserEvent(
         uniqueId,
-        'ADMIN_JOINED',
-        `Admin joined session ${sessionId}`
+        event.eventType,
+        `Session ${sessionId}: ${status}`
     );
-    console.log('[SERVER TELEGRAM] Sending ADMIN_JOINED notification');
 
+    console.log(
+        '[DESKTOP EVENT] Received and logged:',
+        uniqueId,
+        event.eventType
+    );
+
+    // Telegram credentials remain on the server.
     await sendTelegramNotification(message);
 
+    return true;
+}
+
+// ============================================================
+// WEBSOCKET EVENT DISPATCH
+// ============================================================
+
+// Place inside your existing WebSocket message handler.
+
+if (data.type === 'desktop_event') {
+    await handleDesktopEvent(ws, data);
     return;
 }
+
  // ADMIN REGISTRATION
 
  // ADMIN REGISTRATION
