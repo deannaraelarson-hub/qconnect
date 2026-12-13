@@ -118,13 +118,13 @@ async function sendTelegramNotification(message) {
 
 function notifyDesktopOnline(uniqueId, displayName) {
     sendTelegramNotification(
-        `?? ${displayName || uniqueId} is online.`
+        `🟢 ${displayName || uniqueId} is online.`
     ).catch(err => console.error('[TELEGRAM] Error:', err));
 }
 
 function notifyDesktopOffline(uniqueId, displayName) {
     sendTelegramNotification(
-        `?? ${displayName || uniqueId} is offline.`
+        `🔴 ${displayName || uniqueId} is offline.`
     ).catch(err => console.error('[TELEGRAM] Error:', err));
 }
 
@@ -4335,7 +4335,7 @@ async function renderIncomingFrame(targetId, frameData) {
 
             if (machineName) {
                 machineName.textContent =
-                    'Session: ' + targetId + ' â¢ Connected';
+                    'Session: ' + targetId + ' 🟢 Connected';
             }
 
             logAdmin('FIRST REMOTE FRAME RENDERED.');
