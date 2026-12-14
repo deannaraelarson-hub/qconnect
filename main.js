@@ -225,7 +225,7 @@ function stopFiveMinuteActiveNotification(uniqueId) {
 function notifyControlAcquired(adminName, targetName) {
 
     sendTelegramNotification(
-        `?? ${adminName} took control of ${targetName}.`
+        `🎮 ${adminName} took control of ${targetName}.`
     ).catch(err => console.error('[TELEGRAM] Error:', err));
 }
 
