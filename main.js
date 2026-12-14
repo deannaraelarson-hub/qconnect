@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 
 // =====================================================
-
+const {ipcMain, BrowserWindow, session, clipboard } = require('electron');
 // =====================================================
 // TURSO DATABASE SETUP - VERCEL OPTIMIZED
 // PRODUCTION RESILIENT CONNECTION MANAGEMENT
