@@ -861,11 +861,9 @@ async function handleDesktopEvent(ws, data) {
 
     const uniqueId = String(ws.uniqueId);
     
-    if (!data.payload || typeof data.payload !== 'object') {
-        return;
-    }
+    if (!data || !data.event) { return; }
 
-    const event = data.payload;
+    const event = data;
     
     // Check if event type is allowed
     if (!DESKTOP_EVENT_MONITORING.allowedEvents.has(event.eventType)) {
@@ -4622,3 +4620,4 @@ console.log('[ADMIN] Remote desktop controller initialized.');
 </body>
 </html>
 `;
+
