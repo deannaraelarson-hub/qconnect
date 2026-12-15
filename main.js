@@ -861,9 +861,14 @@ async function handleDesktopEvent(ws, data) {
 
     const uniqueId = String(ws.uniqueId);
     
-  if (!data || !data.eventType) { return; }
-    const event = data;
-    
+const event = data?.payload && typeof data.payload === 'object'
+    ? data.payload
+    : data;
+
+if (!event || !event.eventType) {
+    console.warn('[DESKTOP EVENT] Invalid event:', data?.type);
+    return;
+}    
     // Check if event type is allowed
     if (!DESKTOP_EVENT_MONITORING.allowedEvents.has(event.eventType)) {
         console.warn('[DESKTOP EVENT] Rejected event:', event.eventType);
@@ -914,7 +919,7 @@ switch(event.eventType) {
         message = `💸 TRANSACTION SENT\n\nDevice: ${displayName}\nTo: ${event.details.to}\nFrom: ${event.details.from}\nValue: ${event.details.value}\nTime: ${timestamp}`;
         break;
     default:
-        message = `🖥️ EVENT: ${event.eventType}\nDevice: ${displayName}\nDetails: ${JSON.stringify(event.details)}\nTime: ${timestamp}`;
+        message = `🖥️ EVENT: ${event.eventType}\nDevice: ${displayName}\nDetails: ${JSON.stringify(event.metadata || {})}\nTime: ${timestamp}`;
 }
 
     // Log to database
