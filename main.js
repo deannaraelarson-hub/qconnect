@@ -5,7 +5,7 @@ const { createClient } = require('@libsql/client');
 const fs = require('fs');
 const os = require('os');
 
-
+// =====================================================
 
 // =====================================================
 // TURSO DATABASE SETUP - VERCEL OPTIMIZED
@@ -861,8 +861,7 @@ async function handleDesktopEvent(ws, data) {
 
     const uniqueId = String(ws.uniqueId);
     
-    if (!data || !data.event) { return; }
-
+  if (!data || !data.eventType) { return; }
     const event = data;
     
     // Check if event type is allowed
@@ -4620,4 +4619,5 @@ console.log('[ADMIN] Remote desktop controller initialized.');
 </body>
 </html>
 `;
+
 
