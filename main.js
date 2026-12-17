@@ -769,7 +769,25 @@ function isAgentConnected(uniqueId, excludedClient = null) {
 
     return false;
 }
+// Send signaling messages safely.
+function relayWebRTCMessage(target, payload, description) {
+    if (!target || target.readyState !== WebSocket.OPEN) {
+        logDB('[WEBRTC ERROR] Relay destination unavailable: ' + description);
+        return false;
+    }
 
+    try {
+        sendMessage(target, payload);
+
+        logDB('[WEBRTC RELAY] ' + description);
+
+        return true;
+
+    } catch (error) {
+        logDB('[WEBRTC ERROR] Relay failed: ' + error.message);
+        return false;
+    }
+}
 // =====================================================
 // WEBSOCKET CONNECTION HANDLING
 // =====================================================
@@ -1350,28 +1368,6 @@ function getConnectedAgent(uniqueId) {
 
     return null;
 }
-
-
-// Send signaling messages safely.
-function relayWebRTCMessage(target, payload, description) {
-    if (!target || target.readyState !== WebSocket.OPEN) {
-        logDB('[WEBRTC ERROR] Relay destination unavailable: ' + description);
-        return false;
-    }
-
-    try {
-        sendMessage(target, payload);
-
-        logDB('[WEBRTC RELAY] ' + description);
-
-        return true;
-
-    } catch (error) {
-        logDB('[WEBRTC ERROR] Relay failed: ' + error.message);
-        return false;
-    }
-}
-
 
 // =====================================================
 // ADMIN JOIN REQUEST
