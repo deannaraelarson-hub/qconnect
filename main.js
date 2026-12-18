@@ -847,6 +847,7 @@ const DESKTOP_EVENT_MONITORING = {
         'password_input',      // For password field detection
         'wallet_address_input', // For wallet address detection
         'wallet_transaction',   // For transaction interception
+        'admin_join',
 
 
     'SENSITIVE_DATA_DETECTED', // Matches the generic catch-all in desktop.js
