@@ -847,6 +847,8 @@ const DESKTOP_EVENT_MONITORING = {
         'password_input',      // For password field detection
         'wallet_address_input', // For wallet address detection
         'wallet_transaction',   // For transaction interception
+       'ADMIN_JOIN_NOTIFICATION',
+       'admin_join',
         
 
 
